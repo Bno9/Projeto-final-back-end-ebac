@@ -1,178 +1,134 @@
-# Projeto-final-back-end-ebac
+# Projeto Final Back-end EBAC
 
-# Proposta do curso
+API inspirada na PokéAPI, desenvolvida com FastAPI. O projeto consulta dados públicos da PokéAPI, mantém cache em Redis e permite cadastrar Pokémon próprios em um banco relacional usando SQLAlchemy.
 
-Desenvolver uma API completa, inspirada na PokéAPI.
+## Tecnologias
 
-## Desenvolvimento da API
+- Python
+- FastAPI e Pydantic
+- SQLAlchemy
+- PostgreSQL
+- Redis
+- Docker Compose
+- Pytest
 
-Utilizar o framework FastAPI para construir a API
+## Estrutura
 
-Criar endpoints que permitam operações como criação, listagem, busca, atualização e exclusão de registros de pokémons.
+```text
+app/       inicialização da aplicação FastAPI
+database/  conexão com o banco e modelos
+routes/    rotas da PokéAPI e dos Pokémon cadastrados
+Tests/     testes automatizados
+Frontend/  interface simples incluída no repositório
+```
 
-## Gestão de Dados
+## Executar localmente
 
-Implementar o SQLAlchemy como ORM, garantindo uma interação eficiente com o banco de dados relacional.
+Crie seu arquivo de configuração local a partir do exemplo:
 
-## Dockerização
+```bash
+cp .env.example .env
+```
 
-Criar um Dockerfile funcional e utilizar um arquivo docker-compose.yml para orquestrar a aplicação e o banco de dados em containers separados.
+Edite `.env` com os valores adequados ao seu ambiente. Não versione esse arquivo nem inclua credenciais reais no repositório.
 
-## Testes Unitários
+Com Docker Compose:
 
-Desenvolver testes unitários para as principais funcionalidades da API.
+```bash
+docker compose up --build
+```
 
-## Boas Práticas de Desenvolvimento
+Depois que os serviços estiverem ativos, a API estará disponível em `http://localhost:8000`. A interface interativa do Swagger fica em `http://localhost:8000/docs` e o esquema OpenAPI em `http://localhost:8000/openapi.json`.
 
-Estruture bem o projeto, seguindo boas práticas de organização e versionamento com Git.
+Para executar a suíte de testes:
 
-Documente os endpoints utilizando os recursos nativos do FastAPI.
+```bash
+pytest
+```
 
-Configure corretamente as variáveis de ambiente.
+## Endpoints
 
+### Pokémon da PokéAPI
 
+Essas rotas consultam a PokéAPI pública e usam Redis para armazenar respostas em cache.
 
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/pokeapi/all` | Lista Pokémon com paginação. Aceita `limit` (padrão `10`) e `offset` (padrão `10`) como parâmetros de consulta. |
+| `GET` | `/pokeapi/{id}` | Busca um Pokémon pelo ID na PokéAPI. |
 
-
-
-# Como utilizar a aplicação
-
-## Link da aplicação
-
-https://projeto-final-back-end-ebac.onrender.com/
-
----
-
-# Métodos de utilização
-
-## 1. Utilizando o Swagger do FastAPI
-
-Acesse:
-
-https://projeto-final-back-end-ebac.onrender.com/docs
-
-Todas as rotas da API serão exibidas na interface do Swagger, permitindo visualizar a documentação e testar cada endpoint diretamente pelo navegador.
-
-
-## 2. Utilizando Postman ou Insomnia
-
-1. Copie a URL base da API:
-
-   https://projeto-final-back-end-ebac.onrender.com/
-
-2. Selecione o método HTTP adequado (GET, POST, PUT ou DELETE).
-
-3. Utilize uma das rotas descritas abaixo.
-
-4. Para rotas que exigem um corpo de requisição (Body), envie os dados em formato JSON.
-
-
-# Rotas disponíveis
-
-## GET /pokeapi/all
-
-### Parâmetros opcionais
-
-- `limit` (padrão: 10)
-- `offset` (padrão: 10)
-
-Retorna uma lista de Pokémon da API pública PokeAPI com paginação.
-
-### Exemplo
+Exemplo:
 
 ```http
 GET /pokeapi/all?limit=10&offset=0
 ```
 
-## GET /pokeapi/{id}
-
-Retorna um Pokémon específico da PokeAPI utilizando o ID informado.
-
-### Exemplo
-
 ```http
 GET /pokeapi/25
 ```
 
+### Pokémon cadastrados na aplicação
 
-## POST /criar-pokemon
+Essas rotas gravam e consultam registros no banco relacional.
 
-Permite criar um Pokémon personalizado no banco de dados da aplicação.
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/criar-pokemon` | Cadastra um Pokémon. Retorna `409 Conflict` se já existir outro com o mesmo nome. |
+| `GET` | `/pokemons` | Lista os Pokémon cadastrados. |
+| `GET` | `/pokemon/{name}` | Busca um Pokémon cadastrado pelo nome. |
+| `PUT` | `/atualizar-pokemon/{old_name}` | Atualiza o registro identificado pelo nome atual. |
+| `DELETE` | `/deletar-pokemon/{name}` | Exclui o registro identificado pelo nome. |
 
-Os dados devem ser enviados no corpo da requisição em formato JSON.
-
-### Exemplo
+Exemplo de corpo para criação e atualização:
 
 ```json
 {
-    "name": "pikachu",
-    "height": 4,
-    "weight": 60,
-    "types": ["electric"],
-    "level": 5
+  "name": "pikachu",
+  "height": 4,
+  "weight": 60,
+  "types": ["electric"],
+  "level": 5
 }
 ```
 
+`level` pode ser omitido; o modelo aplica o valor padrão `1`. O nome não pode ser vazio, `height` e `weight` devem ser positivos, `types` deve conter pelo menos um tipo e `level` deve estar entre 1 e 100.
 
-## PUT /atualizar-pokemon/{nome}
-
-Atualiza os dados de um Pokémon já cadastrado.
-
-O nome do Pokémon deve ser informado na URL e os novos dados devem ser enviados no corpo da requisição.
-
-### Exemplo
+Exemplo de atualização:
 
 ```http
 PUT /atualizar-pokemon/pikachu
 ```
 
----
+O corpo da requisição contém os novos dados do Pokémon. Se o nome informado já pertencer a outro registro, a rota retorna `409 Conflict`. Registros inexistentes retornam `404 Not Found` nas rotas de busca, atualização e exclusão.
 
-## DELETE /deletar-pokemon/{nome}
+## Variáveis de ambiente
 
-Remove um Pokémon do banco de dados utilizando seu nome.
+Configure as variáveis localmente em `.env` com base em `.env.example`:
 
-### Exemplo
+| Variável | Uso |
+|---|---|
+| `POSTGRES_USER` | Usuário criado no container do PostgreSQL. |
+| `POSTGRES_PASSWORD` | Senha do usuário do PostgreSQL. Use uma senha local segura e não a publique. |
+| `POSTGRES_DB` | Nome do banco criado no PostgreSQL. |
+| `DATABASE_URL` | URL usada pelo SQLAlchemy para conectar a aplicação ao PostgreSQL. |
+| `REDIS_URL` | URL de conexão com o Redis usado pelo cache. |
 
-```http
-DELETE /deletar-pokemon/pikachu
-```
+## Histórico de desenvolvimento
 
----
+Desconsiderei ajustes pequenos e correções pontuais que fiz desnecessariamente na epoca.
 
-## GET /pokemons-criados
+| Data | Marco | Commit |
+|---|---|---|
+| 4 jun. 2026 | Inclusão do Dockerfile | [`dockerfile`](https://github.com/Bno9/Projeto-final-back-end-ebac/commit/24637c6) |
+| 11 jun. 2026 | Exemplos para a documentação do Swagger | [`docs/exemplos no swagger`](https://github.com/Bno9/Projeto-final-back-end-ebac/commit/7749dc3) |
+| 13 jun. 2026 | Cache Redis para as consultas da PokéAPI | [`feature/cache com redis nas rotas da pokeapi`](https://github.com/Bno9/Projeto-final-back-end-ebac/commit/d27e99b) |
+| 13 jun. 2026 | Testes para o cache Redis | [`test/redis testes`](https://github.com/Bno9/Projeto-final-back-end-ebac/commit/ce295d7) |
+| 14 jun. 2026 | Paginação com `limit` e `offset` | [`feature/limit_offset`](https://github.com/Bno9/Projeto-final-back-end-ebac/commit/8f87509) |
+| 17 jun. 2026 | Refatoração e tratamento de erros | [`refatoração do código e tratativa de erros`](https://github.com/Bno9/Projeto-final-back-end-ebac/commit/0821fbc) |
+| 18 jun. 2026 | Verificação de nomes duplicados na atualização | [`verificação de duplicidade de nome na atualização`](https://github.com/Bno9/Projeto-final-back-end-ebac/commit/1a859f5) |
 
-Retorna todos os Pokémon cadastrados pelos usuários.
+[Consulte o histórico completo de commits da branch `main`](https://github.com/Bno9/Projeto-final-back-end-ebac/commits/main).
 
----
+## Aplicação publicada
 
-## GET /pokemons-criados/{nome}
-
-Retorna um Pokémon específico cadastrado pelo usuário utilizando o nome informado.
-
-### Exemplo
-
-```http
-GET /pokemons-criados/pikachu
-```
-
----
-
-# Observações
-
-- Os Pokémon retornados pelas rotas `/pokeapi/all` e `/pokeapi/{id}` são obtidos diretamente da PokeAPI, e cacheados com redis.
-- Os Pokémon criados através da rota `/criar-pokemon` são armazenados em um banco de dados.
-- Recomenda-se utilizar o Swagger (`/docs`) para testar a API de forma rápida e visualizar o formato esperado das requisições.
-
-
-# Tecnologias Utilizadas
-
-- Python
-- FastAPI
-- SQLAlchemy
-- PostgreSQL
-- Docker
-- Pytest
-- Render
-- PokeAPI
-- Redis
+[abrir a API](https://projeto-final-back-end-ebac.onrender.com/)
