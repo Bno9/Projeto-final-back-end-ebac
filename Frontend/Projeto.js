@@ -89,7 +89,7 @@ botao_all_pokeapi.addEventListener("click", async () => {
 //formulario de criação de pokemon
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    try{
+    try {
         const pokemon = {
             name: document.getElementById("nome").value,
             height: Number(document.getElementById("altura").value),
@@ -112,14 +112,14 @@ form.addEventListener("submit", async (event) => {
 
         const data = await response.json();
 
-        if(!response.ok){
+        if (!response.ok) {
             throw new Error(data.detail)
         }
 
         resposta_api.textContent = data.message;
         resposta_api.classList.remove("error-message")
-        
-    } catch(error) {
+
+    } catch (error) {
         resposta_api.textContent = error.message;
         resposta_api.classList.add("error-message")
     }
@@ -193,7 +193,7 @@ botao_deletar.addEventListener("click", async (event) => {
 
         const data = await response.json();
 
-    if (!response.ok) {
+        if (!response.ok) {
             throw new Error(data.detail || "Erro ao deletar Pokémon");
         }
 
@@ -226,7 +226,7 @@ botao_ver_pokemons_criados_pelo_usuario.addEventListener("click", async () => {
         info_pokemons.textContent = error.message;
         info_pokemons.classList.add("error-message");
     }
-}); 
+});
 
 // botão para ver pokémons criados através do nome
 botao_ver_pokemons_por_nome.addEventListener("click", async () => {
@@ -235,7 +235,7 @@ botao_ver_pokemons_por_nome.addEventListener("click", async () => {
 
         console.log(name.value)
 
-        if(!name.value){
+        if (!name.value) {
             throw new Error("Digite o nome do pokemon que deseja ver")
         }
 
