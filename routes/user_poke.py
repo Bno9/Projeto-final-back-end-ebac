@@ -66,7 +66,10 @@ def update_pokemon(old_name: str, pokemon: Pokemon, Db=Depends(get_db)) -> dict:
             status_code=404,
             detail=f"O pokemon {old_name} não foi encontrado no banco de dados")
     
-    pokemon_nome = Db.query(PokemonDB).filter_by(name=pokemon.name).first()
+    pokemon_nome = None
+    if pokemon.name != old_name:
+        pokemon_nome = Db.query(PokemonDB).filter_by(name=pokemon.name).first()
+
 
     if pokemon_nome:
         raise HTTPException(
