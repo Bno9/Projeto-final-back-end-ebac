@@ -77,12 +77,10 @@ def update_pokemon(old_name: str, pokemon: Pokemon, Db=Depends(get_db)) -> dict:
             detail=f"Já existe um pokemon com o nome {pokemon.name}"
         )
     
-    types = ",".join(pokemon.types)
-    
     pokemondb.name = pokemon.name
     pokemondb.height = pokemon.height
     pokemondb.weight = pokemon.weight
-    pokemondb.types = types
+    pokemondb.types = pokemon.types
     pokemondb.level = pokemon.level
 
     Db.commit()

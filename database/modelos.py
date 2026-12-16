@@ -1,6 +1,6 @@
 
 from sqlalchemy.orm import Mapped
-from sqlalchemy import Integer, JSON, String
+from sqlalchemy import Integer, JSON, String, FLOAT
 from sqlalchemy.orm import mapped_column
 from sqlalchemy.orm import DeclarativeBase
 from pydantic import BaseModel, Field, field_validator
@@ -31,8 +31,8 @@ class Pokemon(BaseModel):
 class PokemonDB(Base):
     __tablename__ = "pokemons_user"
     name: Mapped[str] = mapped_column(String(30), primary_key=True)
-    height: Mapped[int] = mapped_column(Integer)
-    weight: Mapped[int] = mapped_column(Integer)
+    height: Mapped[float] = mapped_column(FLOAT)
+    weight: Mapped[float] = mapped_column(FLOAT)
     types: Mapped[list[str]] = mapped_column(JSON)
     level: Mapped[int] = mapped_column(Integer)
 
