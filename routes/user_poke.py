@@ -28,14 +28,12 @@ def create_pokemon(pokemon: Pokemon, Db=Depends(get_db)) -> dict:
         raise HTTPException(
         status_code=409, 
         detail=f"Pokemon {pokemon.name} já existe no banco de dados")
-    
-    types = ",".join(pokemon.types)
 
     Db.add(PokemonDB(
         name=pokemon.name,
         height=pokemon.height,
         weight=pokemon.weight,
-        types=types,
+        types=pokemon.types,
         level=pokemon.level
     ))
 
@@ -69,7 +67,6 @@ def update_pokemon(old_name: str, pokemon: Pokemon, Db=Depends(get_db)) -> dict:
     pokemon_nome = None
     if pokemon.name != old_name:
         pokemon_nome = Db.query(PokemonDB).filter_by(name=pokemon.name).first()
-
 
     if pokemon_nome:
         raise HTTPException(
