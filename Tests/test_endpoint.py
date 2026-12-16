@@ -43,7 +43,6 @@ def squirtle():
         }
     }
 
-
 # -------------------------
 # FIXTURE DO FAKE DB
 # -------------------------
@@ -107,6 +106,41 @@ def test_endpoint_criar_pokemon(charmander, fake_db):
         "message": f"Pokemon {charmander['name']} adicionado ao banco de dados",
     }
 
+
+@pytest.mark.parametrize(
+    "campo,valor",
+    [
+        ("name", "   "),    # nome vazio após remover espaços
+        ("height", 0),      # abaixo do mínimo
+        ("weight", 0),      # abaixo do mínimo
+        ("types", []),      # precisa ter pelo menos um tipo
+        ("level", 0),       # mínimo é 1
+        ("level", 101),     # máximo é 100
+    ],
+)
+def test_criar_pokemon_rejeita_entrada_invalida(charmander, campo, valor):
+    pokemon = charmander.copy()
+    pokemon[campo] = valor
+
+    response = client.post("/criar-pokemon", json=pokemon)
+
+    assert response.status_code == 422
+
+def test_criar_pokemon_rejeita_altura_com_texto(charmander):
+    pokemon = charmander.copy()
+    pokemon["height"] = "alto"
+
+    response = client.post("/criar-pokemon", json=pokemon)
+
+    assert response.status_code == 422
+
+def test_criar_pokemon_rejeita_types_com_texto(charmander):
+    pokemon = charmander.copy()
+    pokemon["types"] = "fire"
+
+    response = client.post("/criar-pokemon", json=pokemon)
+
+    assert response.status_code == 422
 
 def test_endpoint_criar_pokemon_ja_existente(charmander, fake_db):
 
