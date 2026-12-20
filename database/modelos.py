@@ -11,7 +11,7 @@ class Base(DeclarativeBase):
 
 #Classe do tipo Pydantic, usada para validar os dados de entrada do usuario na criação e atualização de pokemons criados pelo usuario
 class Pokemon(BaseModel):
-    name: str = Field(description="Nome do pokemon", examples=["Charizard"])
+    name: str = Field(description="Nome do pokemon", examples=["Charizard"], max_length=30, min_length=1)
 
     @field_validator("name")
     @classmethod
