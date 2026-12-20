@@ -22,15 +22,19 @@ Tests/     testes automatizados
 Frontend/  interface simples incluída no repositório
 ```
 
-## Executar localmente
+## Configuração do ambiente
+
+O projeto usa arquivos de ambiente diferentes conforme a forma de execução:
+
+- `.env`: configuração local para rodar os testes com SQLite.
+- `.env.docker`: configuração usada pelo Docker Compose para conectar a aplicação ao PostgreSQL e ao Redis.
 
 Crie seu arquivo de configuração local a partir do exemplo:
 
 ```bash
 cp .env.example .env
+cp .env.docker.example .env.docker
 ```
-
-Edite `.env` com os valores adequados ao seu ambiente. Não versione esse arquivo nem inclua credenciais reais no repositório.
 
 Com Docker Compose:
 
