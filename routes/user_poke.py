@@ -5,6 +5,7 @@ from database.modelos import Pokemon, PokemonDB
 from database.db import get_db
 
 from app.schemas import (
+    ErrorResponse,
     MessageResponse,
     UserPokemonDetailResponse,
     UserPokemonListResponse,
@@ -16,7 +17,9 @@ router = APIRouter()
 def home():
     return FileResponse("Frontend/index.html")
 
-@router.post("/criar-pokemon", tags=["Usuario"], response_model=MessageResponse)
+@router.post("/criar-pokemon", tags=["Usuario"], response_model=MessageResponse, responses={409: {"model": ErrorResponse,
+                                                                                                "description": "Já existe um Pokémon com esse nome."}
+                                                                                                })
 def create_pokemon(pokemon: Pokemon, Db=Depends(get_db)) -> MessageResponse:
     """
     Cria um pokemon novo no banco de dados usando os dados passados pelo usuario
@@ -49,7 +52,16 @@ def create_pokemon(pokemon: Pokemon, Db=Depends(get_db)) -> MessageResponse:
         "message": f"Pokemon {pokemon.name} adicionado ao banco de dados",
     }
 
-@router.put("/atualizar-pokemon/{old_name}", tags=["Usuario"], response_model=MessageResponse)
+@router.put("/atualizar-pokemon/{old_name}", tags=["Usuario"], response_model=MessageResponse, responses={
+        404: {
+            "model": ErrorResponse,
+            "description": "O Pokémon a atualizar não foi encontrado.",
+        },
+        409: {
+            "model": ErrorResponse,
+            "description": "Já existe outro Pokémon com o novo nome.",
+        },
+})
 def update_pokemon(old_name: str, pokemon: Pokemon, Db=Depends(get_db)) -> MessageResponse:
     """
     Atualiza as informações de um pokemon já existente no banco de dados, 
@@ -92,7 +104,12 @@ def update_pokemon(old_name: str, pokemon: Pokemon, Db=Depends(get_db)) -> Messa
         "message": f"Informações do pokemon {old_name} atualizadas com sucesso"
     }
 
-@router.delete("/deletar-pokemon/{name}", tags=["Usuario"], response_model=MessageResponse)
+@router.delete("/deletar-pokemon/{name}", tags=["Usuario"], response_model=MessageResponse, responses={
+        404: {
+            "model": ErrorResponse,
+            "description": "O Pokémon a excluir não foi encontrado.",
+        }
+    })
 def delete_pokmeon(name: str, Db=Depends(get_db)) -> MessageResponse:
     """
     Exclui um pokemon do banco de dados, usando o nome do pokemon como parametro de rota
@@ -118,7 +135,12 @@ def delete_pokmeon(name: str, Db=Depends(get_db)) -> MessageResponse:
         "message": f"Pokemon {name} removido do banco de dados"
     }
 
-@router.get("/pokemon/{name}", tags=["Usuario"], response_model=UserPokemonDetailResponse)
+@router.get("/pokemon/{name}", tags=["Usuario"], response_model=UserPokemonDetailResponse, responses={
+        404: {
+            "model": ErrorResponse,
+            "description": "Pokémon não encontrado.",
+        }
+    })
 def get_pokemon_by_name(name: str, Db=Depends(get_db)) -> UserPokemonDetailResponse:
     """
     Retorna um json de um pokemon criado pelo usuario, usando o nome do pokemon como parametro de rota.
@@ -143,7 +165,12 @@ def get_pokemon_by_name(name: str, Db=Depends(get_db)) -> UserPokemonDetailRespo
         status_code=404,
         detail=f"O pokemon {name} não foi encontrado no banco de dados")
 
-@router.get("/pokemons", tags=["Usuario"], response_model=UserPokemonListResponse)
+@router.get("/pokemons", tags=["Usuario"], response_model=UserPokemonListResponse, responses={
+        404: {
+            "model": ErrorResponse,
+            "description": "Nenhum Pokémon cadastrado foi encontrado.",
+        }
+    })
 def get_created_pokemons(Db=Depends(get_db)) -> UserPokemonListResponse:
     """
     Retorna um json de todos os pokemons criados pelo usuario, buscando os dados no banco de dados

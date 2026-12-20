@@ -4,7 +4,7 @@ import time
 import requests
 import json
 
-from app.schemas import PokeAPIListResponse, PokeAPIDetailResponse
+from app.schemas import ErrorResponse, PokeAPIListResponse, PokeAPIDetailResponse
 
 router = APIRouter()
 #todas rotas aqui tem um prefixo de "pokeapi", então na hora de testar a rota, coloque /pokeapi/ antes 
@@ -56,7 +56,12 @@ def get_pokemons(limit: int = 10, offset: int = 10) -> PokeAPIListResponse:
         }
     }
 
-@router.get("/{id}", tags=["PokeAPI"], response_model=PokeAPIDetailResponse)
+@router.get("/{id}", tags=["PokeAPI"], response_model=PokeAPIDetailResponse, responses={
+        404: {
+            "model": ErrorResponse,
+            "description": "A PokéAPI não encontrou esse ID.",
+        }
+    })
 def get_pokemon_by_id(id: int) -> PokeAPIDetailResponse:
     """
     Retorna um json de um pokemon especifico da pokeapi.co, usando o id do pokemon como parametro de rota.

@@ -6,6 +6,8 @@ from pydantic import BaseModel, field_validator
 class MessageResponse(BaseModel):
     message: str
 
+class ErrorResponse(BaseModel):
+    detail: str
 
 class UserPokemonResponse(BaseModel):
     name: str
