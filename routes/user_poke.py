@@ -4,14 +4,20 @@ from fastapi.responses import FileResponse
 from database.modelos import Pokemon, PokemonDB
 from database.db import get_db
 
+from app.schemas import (
+    MessageResponse,
+    UserPokemonDetailResponse,
+    UserPokemonListResponse,
+)
+
 router = APIRouter()
 
 @router.get("/") #só um teste. Não pretendo misturar o front com o back end
 def home():
     return FileResponse("Frontend/index.html")
 
-@router.post("/criar-pokemon", tags=["Usuario"])
-def create_pokemon(pokemon: Pokemon, Db=Depends(get_db)) -> dict:
+@router.post("/criar-pokemon", tags=["Usuario"], response_model=MessageResponse)
+def create_pokemon(pokemon: Pokemon, Db=Depends(get_db)) -> MessageResponse:
     """
     Cria um pokemon novo no banco de dados usando os dados passados pelo usuario
     
@@ -43,8 +49,8 @@ def create_pokemon(pokemon: Pokemon, Db=Depends(get_db)) -> dict:
         "message": f"Pokemon {pokemon.name} adicionado ao banco de dados",
     }
 
-@router.put("/atualizar-pokemon/{old_name}", tags=["Usuario"])
-def update_pokemon(old_name: str, pokemon: Pokemon, Db=Depends(get_db)) -> dict:
+@router.put("/atualizar-pokemon/{old_name}", tags=["Usuario"], response_model=MessageResponse)
+def update_pokemon(old_name: str, pokemon: Pokemon, Db=Depends(get_db)) -> MessageResponse:
     """
     Atualiza as informações de um pokemon já existente no banco de dados, 
     usando o nnome do pokemon como parametro de rota e os dados atualizados passados pelo usuario no corpo da requisição
@@ -86,8 +92,8 @@ def update_pokemon(old_name: str, pokemon: Pokemon, Db=Depends(get_db)) -> dict:
         "message": f"Informações do pokemon {old_name} atualizadas com sucesso"
     }
 
-@router.delete("/deletar-pokemon/{name}", tags=["Usuario"])
-def delete_pokmeon(name: str, Db=Depends(get_db)) -> dict:
+@router.delete("/deletar-pokemon/{name}", tags=["Usuario"], response_model=MessageResponse)
+def delete_pokmeon(name: str, Db=Depends(get_db)) -> MessageResponse:
     """
     Exclui um pokemon do banco de dados, usando o nome do pokemon como parametro de rota
     
@@ -112,8 +118,8 @@ def delete_pokmeon(name: str, Db=Depends(get_db)) -> dict:
         "message": f"Pokemon {name} removido do banco de dados"
     }
 
-@router.get("/pokemon/{name}", tags=["Usuario"])
-def get_pokemon_by_name(name: str, Db=Depends(get_db)) -> dict:
+@router.get("/pokemon/{name}", tags=["Usuario"], response_model=UserPokemonDetailResponse)
+def get_pokemon_by_name(name: str, Db=Depends(get_db)) -> UserPokemonDetailResponse:
     """
     Retorna um json de um pokemon criado pelo usuario, usando o nome do pokemon como parametro de rota.
     Se o pokemon existir no banco de dados, deve retornar os dados do pokemon, caso contrário, deve retornar um erro indicando que o pokemon não foi encontrado no banco de dados
@@ -137,8 +143,8 @@ def get_pokemon_by_name(name: str, Db=Depends(get_db)) -> dict:
         status_code=404,
         detail=f"O pokemon {name} não foi encontrado no banco de dados")
 
-@router.get("/pokemons", tags=["Usuario"])
-def get_created_pokemons(Db=Depends(get_db)) -> dict:
+@router.get("/pokemons", tags=["Usuario"], response_model=UserPokemonListResponse)
+def get_created_pokemons(Db=Depends(get_db)) -> UserPokemonListResponse:
     """
     Retorna um json de todos os pokemons criados pelo usuario, buscando os dados no banco de dados
     """

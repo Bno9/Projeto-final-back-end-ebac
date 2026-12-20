@@ -4,11 +4,13 @@ import time
 import requests
 import json
 
+from app.schemas import PokeAPIListResponse, PokeAPIDetailResponse
+
 router = APIRouter()
 #todas rotas aqui tem um prefixo de "pokeapi", então na hora de testar a rota, coloque /pokeapi/ antes 
 
-@router.get("/all", tags=["PokeAPI"])
-def get_pokemons(limit: int = 10, offset: int = 10) -> dict:
+@router.get("/all", tags=["PokeAPI"], response_model=PokeAPIListResponse)
+def get_pokemons(limit: int = 10, offset: int = 10) -> PokeAPIListResponse:
     """
     Retorna um json de pokemons da pokeapi.co, com paginação usando os query params limit e offset
     
@@ -54,8 +56,8 @@ def get_pokemons(limit: int = 10, offset: int = 10) -> dict:
         }
     }
 
-@router.get("/{id}", tags=["PokeAPI"])
-def get_pokemon_by_id(id: int) -> dict:
+@router.get("/{id}", tags=["PokeAPI"], response_model=PokeAPIDetailResponse)
+def get_pokemon_by_id(id: int) -> PokeAPIDetailResponse:
     """
     Retorna um json de um pokemon especifico da pokeapi.co, usando o id do pokemon como parametro de rota.
     Se o pokemon já existir no banco de dados, deve retornar os dados do pokemon do banco de dados, caso contrário, deve buscar os dados na pokeapi.co, 
