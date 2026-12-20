@@ -11,8 +11,8 @@ class ErrorResponse(BaseModel):
 
 class UserPokemonResponse(BaseModel):
     name: str
-    height: int
-    weight: int
+    height: float
+    weight: float
     types: list[str]
     level: int
 

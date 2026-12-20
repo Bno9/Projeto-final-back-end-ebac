@@ -107,15 +107,17 @@ O corpo da requisição contém os novos dados do Pokémon. Se o nome informado 
 
 ## Variáveis de ambiente
 
-Configure as variáveis localmente em `.env` com base em `.env.example`:
+O projeto usa arquivos de ambiente diferentes conforme a forma de execução:
 
-| Variável | Uso |
-|---|---|
-| `POSTGRES_USER` | Usuário criado no container do PostgreSQL. |
-| `POSTGRES_PASSWORD` | Senha do usuário do PostgreSQL. Use uma senha local segura e não a publique. |
-| `POSTGRES_DB` | Nome do banco criado no PostgreSQL. |
-| `DATABASE_URL` | URL usada pelo SQLAlchemy para conectar a aplicação ao PostgreSQL. |
-| `REDIS_URL` | URL de conexão com o Redis usado pelo cache. |
+- `.env`: usado na execução local e nos testes com SQLite. É criado a partir do `.env.example`.
+- `.env.docker`: usado pelo Docker Compose para conectar a API ao PostgreSQL e ao Redis. É criado a partir do `.env.docker.example`.
+
+Crie os arquivos de configuração a partir dos exemplos:
+
+```bash
+cp .env.example .env
+cp .env.docker.example .env.docker
+```
 
 ## Histórico de desenvolvimento
 
